@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Diego v2 — Por áreas prioritarias</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --rojo: #A32D2D;
+    --rojo-claro: #f9f4f4;
+    --azul: #1f6f8b;
+    --azul-claro: #f0f6f8;
+    --rosa: #c2185b;
+    --rosa-claro: #faf0f4;
+    --violeta: #6a4c93;
+    --violeta-claro: #f3f0f8;
+    --verde: #0e8c4a;
+    --verde-claro: #ecf7ef;
+    --amber: #d97706;
+    --amber-claro: #fef7e6;
+    --gris-1: #f7f7f9;
+    --gris-2: #e5e5ea;
+    --gris-3: #888;
+    --texto: #1a1a1a;
+    --texto-suave: #555;
+    --p1: #c93c3c;
+    --p2: #d97706;
+    --p3: #d4a017;
+    --p4: #0e8c4a;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: #f5f5f7;
+    color: var(--texto);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+  header {
+    background: linear-gradient(135deg, #A32D2D 0%, #7a2222 100%);
+    color: white;
+    padding: 24px 22px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 18px rgba(163, 45, 45, 0.18);
+  }
+  header h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  header .subtitle { opacity: 0.9; font-size: 13px; }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .quote-banner {
+    background: linear-gradient(135deg, #fff8e6, #fef0c7);
+    border-left: 4px solid var(--amber);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 18px;
+    font-style: italic;
+    color: #4a3800;
+    font-size: 13.5px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    background: white;
+    padding: 6px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .nav-tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 9px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--texto-suave);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .nav-tab:hover { background: var(--gris-1); }
+  .nav-tab.active { background: var(--rojo); color: white; }
+
+  .panel { display: none; animation: fade 0.3s; }
+  .panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Área cards */
+  .area-section {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--gris-2);
+  }
+  .area-section.p-1 { border-left-color: var(--p1); }
+  .area-section.p-2 { border-left-color: var(--p2); }
+  .area-section.p-3 { border-left-color: var(--p3); }
+  .area-section.p-4 { border-left-color: var(--p4); }
+
+  .area-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    background: white;
+    transition: background 0.15s;
+  }
+  .area-header:hover { background: var(--gris-1); }
+  .area-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+  }
+  .area-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .p-1 .area-num { background: var(--p1); }
+  .p-2 .area-num { background: var(--p2); }
+  .p-3 .area-num { background: var(--p3); }
+  .p-4 .area-num { background: var(--p4); }
+
+  .area-info h3 {
+    font-size: 15.5px;
+    margin-bottom: 2px;
+    color: var(--texto);
+  }
+  .area-info .priority-pill {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .p-1 .priority-pill { color: var(--p1); }
+  .p-2 .priority-pill { color: var(--p2); }
+  .p-3 .priority-pill { color: var(--p3); }
+  .p-4 .priority-pill { color: var(--p4); }
+
+  .area-meta {
+    text-align: right;
+    font-size: 11px;
+    color: var(--gris-3);
+  }
+  .area-meta .progress {
+    font-weight: 700;
+    color: var(--texto);
+    font-size: 13px;
+  }
+
+  .area-arrow {
+    color: var(--gris-3);
+    transition: transform 0.2s;
+    font-size: 18px;
+    margin-left: 8px;
+  }
+  .area-section.expanded .area-arrow { transform: rotate(90deg); }
+
+  .area-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    background: #fafafa;
+  }
+  .area-section.expanded .area-body {
+    max-height: 4000px;
+  }
+  .area-content { padding: 4px 22px 22px 22px; }
+
+  /* Inner blocks */
+  .block {
+    background: white;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--gris-2);
+  }
+  .block.estado { border-left-color: var(--azul); }
+  .block.hecho { border-left-color: var(--verde); }
+  .block.actual { border-left-color: var(--amber); }
+  .block.siguiente { border-left-color: var(--rojo); }
+  .block.cuidado { border-left-color: var(--p1); background: #fdecec; }
+
+  .block-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .block.estado .block-title { color: var(--azul); }
+  .block.hecho .block-title { color: var(--verde); }
+  .block.actual .block-title { color: var(--amber); }
+  .block.siguiente .block-title { color: var(--rojo); }
+  .block.cuidado .block-title { color: var(--p1); }
+
+  .block p { font-size: 13.5px; color: var(--texto-suave); margin-bottom: 6px; }
+  .block ul {
+    margin: 6px 0 0 18px;
+    font-size: 13px;
+    color: var(--texto-suave);
+  }
+  .block ul li { margin-bottom: 4px; }
+
+  /* Status pills inline */
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-left: 6px;
+  }
+  .pill-active { background: var(--verde-claro); color: var(--verde); }
+  .pill-curso { background: var(--amber-claro); color: var(--amber); }
+  .pill-proximo { background: var(--azul-claro); color: var(--azul); }
+  .pill-futuro { background: var(--gris-1); color: var(--gris-3); }
+  .pill-done { background: #e0e0e0; color: var(--gris-3); }
+
+  /* Checkable items */
+  .check-item {
+    background: white;
+    border: 1px solid var(--gris-2);
+    padding: 9px 12px;
+    margin: 5px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    user-select: none;
+  }
+  .check-item:hover { border-color: var(--rojo); }
+  .check-item.done {
+    background: var(--verde-claro);
+    border-color: var(--verde);
+    color: var(--gris-3);
+    text-decoration: line-through;
+  }
+  .check-item .check {
+    width: 18px; height: 18px;
+    border: 2px solid var(--gris-3);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    transition: all 0.15s;
+  }
+  .check-item.done .check { background: var(--verde); border-color: var(--verde); }
+
+  /* Bitácora */
+  .log-entry {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    border-left: 4px solid var(--rojo);
+  }
+  .log-entry .date {
+    font-size: 11px;
+    color: var(--gris-3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .log-entry h4 {
+    font-size: 15px;
+    color: var(--texto);
+    margin-bottom: 10px;
+  }
+  .log-entry p {
+    font-size: 13.5px;
+    color: var(--texto-suave);
+    margin-bottom: 6px;
+    line-height: 1.55;
+  }
+  .log-entry .label-strong {
+    font-weight: 700;
+    color: var(--texto);
+  }
+
+  /* Señales */
+  .signal-card {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    border-left: 4px solid var(--amber);
+  }
+  .signal-card.alta { border-left-color: var(--p1); }
+  .signal-card.media { border-left-color: var(--amber); }
+  .signal-card.baja { border-left-color: var(--azul); }
+  .signal-card .nivel {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .signal-card.alta .nivel { color: var(--p1); }
+  .signal-card.media .nivel { color: var(--amber); }
+  .signal-card.baja .nivel { color: var(--azul); }
+  .signal-card h4 {
+    font-size: 14.5px;
+    color: var(--texto);
+    margin-bottom: 6px;
+  }
+  .signal-card p {
+    font-size: 13px;
+    color: var(--texto-suave);
+    margin-bottom: 5px;
+  }
+  .signal-card .meta {
+    font-size: 11px;
+    color: var(--gris-3);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* Vital signs at top */
+  .vitals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .vital {
+    background: white;
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .vital .label { font-size: 10.5px; color: var(--gris-3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .vital .value { font-size: 20px; font-weight: 700; color: var(--rojo); }
+  .vital .sub { font-size: 10.5px; color: var(--texto-suave); margin-top: 2px; }
+
+  /* Footer reset */
+  .footer-actions {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gris-2);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--gris-2);
+    color: var(--texto-suave);
+    padding: 7px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .reset-btn:hover { background: var(--gris-1); }
+  .last-saved { font-size: 11px; color: var(--gris-3); }
+
+  h2 { font-size: 17px; color: var(--rojo); margin-bottom: 12px; margin-top: 4px; }
+  .section-intro {
+    font-size: 13px;
+    color: var(--texto-suave);
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 19px; }
+    .nav-tabs { gap: 4px; }
+    .nav-tab { font-size: 11px; padding: 8px 8px; min-width: 80px; }
+    .area-header { padding: 14px 16px; }
+    .area-content { padding: 4px 14px 18px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="badge">DASHBOARD v2 · POST-APERTURA</div>
+    <h1>🎯 Proyecto Diego — Mapa por áreas</h1>
+    <div class="subtitle">Tu vista de ejecución después de la conversación de apertura</div>
+  </header>
+
+  <div class="quote-banner">
+    "Hoy Diego lloró, te tomó la mano fuerte, y te dijo que cuando juega con sus amigos juega libre. La conversación de apertura fue un éxito. Ahora viene la fase delicada: dejar reposar antes de seguir."
+  </div>
+
+  <div class="vitals">
+    <div class="vital">
+      <div class="label">Conv. apertura</div>
+      <div class="value" style="color: var(--verde);">✓</div>
+      <div class="sub">cumplida</div>
+    </div>
+    <div class="vital">
+      <div class="label">Próximo movimiento</div>
+      <div class="value" style="font-size: 13px;">Esperar</div>
+      <div class="sub">5-7 días</div>
+    </div>
+    <div class="vital">
+      <div class="label">Áreas activas</div>
+      <div class="value" id="areas-activas">2</div>
+      <div class="sub">de 7 totales</div>
+    </div>
+    <div class="vital">
+      <div class="label">Tareas semana</div>
+      <div class="value" id="vital-tareas">0/0</div>
+      <div class="sub">completadas</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-panel="areas">📍 Áreas</button>
+    <button class="nav-tab" data-panel="bitacora">📔 Bitácora</button>
+    <button class="nav-tab" data-panel="senales">🔍 Señales</button>
+    <button class="nav-tab" data-panel="proximos">⏭️ Próximos pasos</button>
+  </div>
+
+  <!-- ============ PANEL ÁREAS ============ -->
+  <div class="panel active" id="panel-areas">
+    <p class="section-intro">Las 7 áreas ordenadas por prioridad actual. Hacé clic en cada una para ver estado, lo hecho y lo que sigue. Esto se actualiza con cada hito del proceso.</p>
+
+    <!-- ÁREA 1: Fortaleza mental -->
+    <div class="area-section p-1 expanded" data-area="1">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">1</div>
+          <div class="area-info">
+            <h3>Fortaleza mental + Regulación emocional</h3>
+            <div class="priority-pill">Prioridad 1 · Crítica · En curso</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">2/8</div>
+          <div>hitos</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>Diego abrió emocionalmente en la conversación. Lloró, aceptó contacto físico, identificó solo su propio mecanismo de presión interna ("cuando juego en el club, pienso 'tengo que hacer lo que me dijo papá'"). Tu respuesta —"yo soy tu suelo, vos jugás tu propio juego"— fue precisa.</p>
+          </div>
+
+          <div class="block hecho">
+            <div class="block-title">✓ Hecho</div>
+            <ul>
+              <li>Conversación de apertura cumplida (25 min)</li>
+              <li>Apertura emocional plena (llanto, contacto físico)</li>
+              <li>Diego identificó él mismo el origen del bloqueo en cancha</li>
+              <li>Reset relacional papá-hijo declarado</li>
+            </ul>
+          </div>
+
+          <div class="block actual">
+            <div class="block-title">⏳ Lo que estás haciendo ahora</div>
+            <ul>
+              <li>Reposo emocional: NO mencionar la conversación durante 5-7 días</li>
+              <li>Comportamiento cotidiano completamente normal</li>
+              <li>Quitar tu voz de su cabeza en cancha (no darle instrucciones tácticas)</li>
+            </ul>
+          </div>
+
+          <div class="block siguiente">
+            <div class="block-title">→ Próximos pasos</div>
+            <ul>
+              <li>Esperar a que Diego inicie la apertura #2 (5-7 días)</li>
+              <li>Cuando él vuelva, escuchar primero</li>
+              <li>Si está receptivo, introducir matriz 2x2 (Encuentro 1)</li>
+              <li>Más adelante: Protocolo STOP + Respiración 4-7-8</li>
+            </ul>
+          </div>
+
+          <div class="block cuidado">
+            <div class="block-title">⚠ Atención: mención de depresión</div>
+            <p>Diego usó la palabra "me deprimo". Esto no es alarma inmediata pero requiere observación atenta. Si en 2-3 semanas se intensifica (no come, no sale del cuarto, llora seguido, comentarios oscuros), acelerar derivación a psicólogo deportivo.</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA 2: Inteligencia social -->
+    <div class="area-section p-1" data-area="2">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">2</div>
+          <div class="area-info">
+            <h3>Inteligencia social + Teoría de juegos del entorno</h3>
+            <div class="priority-pill">Prioridad 1 · Crítica · Próxima</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">0/5</div>
+          <div>hitos</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>Diego sigue interpretando las exigencias del entorno (técnico, compañeros, preparador físico) como ataques personales. No tiene aún el marco mental para leer las relaciones como sistema de incentivos.</p>
+          </div>
+
+          <div class="block hecho">
+            <div class="block-title">✓ Hecho</div>
+            <ul>
+              <li>Identificación del problema en el diagnóstico inicial</li>
+              <li>Herramientas armadas (matriz 2x2, las 5 primeras pelotas, conversación de 5 min con técnico)</li>
+            </ul>
+          </div>
+
+          <div class="block siguiente">
+            <div class="block-title">→ Próximos pasos</div>
+            <ul>
+              <li>Encuentro 1: matriz 2x2 (cuando Diego vuelva a vos)</li>
+              <li>Encuentro 3: las 5 primeras pelotas + reputación</li>
+              <li>Encuentro 4: la conversación de 5 minutos con el técnico</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA 3: Identidad táctica -->
+    <div class="area-section p-2" data-area="3">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">3</div>
+          <div class="area-info">
+            <h3>Identidad táctica ampliada</h3>
+            <div class="priority-pill">Prioridad 2 · Alta · Pendiente</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">0/4</div>
+          <div>hitos</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>Diego se identifica como "gambeteador puro". Le cuesta jugar simple, defender, asociarse. Hoy reveló que cuando juega con amigos juega libre, en el club piensa demasiado.</p>
+          </div>
+
+          <div class="block actual">
+            <div class="block-title">⏳ Insight de la apertura</div>
+            <p>"Con amigos juego libre, en el club pienso." Esto indica que el bloqueo táctico es 80% mental, 20% técnico. Trabajar la cabeza libera la táctica.</p>
+          </div>
+
+          <div class="block siguiente">
+            <div class="block-title">→ Próximos pasos</div>
+            <ul>
+              <li>Encuentro 5: ver casos de Vinicius, Neymar (defender suma) en video</li>
+              <li>Trabajar identidad "extremo moderno" sin perder esencia</li>
+              <li>Esto entra después de que las herramientas mentales estén instaladas</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA 4: Nutrición y recuperación -->
+    <div class="area-section p-2" data-area="4">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">4</div>
+          <div class="area-info">
+            <h3>Nutrición + Recuperación + Sueño</h3>
+            <div class="priority-pill">Prioridad 2 · Alta · Cambios silenciosos en curso</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">3/9</div>
+          <div>hitos</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>Diego sabe lo que es vivir como atleta (lo hizo cuando estaba motivado por el representante). Hoy está fuera de esos hábitos: usa el celular como escape, no descansa bien, no entrena en casa.</p>
+          </div>
+
+          <div class="block hecho">
+            <div class="block-title">✓ Hecho</div>
+            <ul>
+              <li>PDF "Plan de Nutrición Mamá+Diego" preparado</li>
+              <li>Plan estratégico de heladera y despensa armado</li>
+              <li>Identificado que el celular funciona como evasión emocional, no solo entretenimiento</li>
+            </ul>
+          </div>
+
+          <div class="block actual">
+            <div class="block-title">⏳ Lo que mamá puede empezar AHORA en silencio</div>
+            <ul>
+              <li>Compra estratégica de heladera</li>
+              <li>Comprar botella reutilizable y despertador</li>
+              <li>Cocinar más balanceado sin anunciar nada</li>
+              <li>Eliminar gaseosas y ultraprocesados de casa</li>
+            </ul>
+          </div>
+
+          <div class="block siguiente">
+            <div class="block-title">→ Próximos pasos</div>
+            <ul>
+              <li>Entregar PDF "Plan de Nutrición" a Diego cuando él pida herramientas concretas</li>
+              <li>El tema "celular fuera del cuarto a la noche" se posterga: es delicado, mejor después</li>
+              <li>Suplementación a coordinar con médico deportólogo</li>
+            </ul>
+          </div>
+
+          <div class="block cuidado">
+            <div class="block-title">⚠ Atención: el celular es evasión emocional</div>
+            <p>Diego dijo "uso las redes para escaparme un poco de la realidad". El celular cumple una función psicológica (no solo de entretenimiento). Quitarlo sin reemplazar la función deja un vacío peligroso. Trabajar primero la causa (depresión, presión), después el síntoma (celular).</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA 5: Preparación física -->
+    <div class="area-section p-3" data-area="5">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">5</div>
+          <div class="area-info">
+            <h3>Preparación física específica</h3>
+            <div class="priority-pill">Prioridad 3 · Media · Diferida</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">0/3</div>
+          <div>hitos</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>Diego se queja de cansancio en partidos. Tiene umbral percibido limitado (se rinde antes de tiempo, igual que con las dominadas). Es entrenable en 8-12 semanas.</p>
+          </div>
+
+          <div class="block siguiente">
+            <div class="block-title">→ Próximos pasos</div>
+            <ul>
+              <li>Trabajo de sprints repetidos (RSA) específico para extremo</li>
+              <li>Experimento "una repetición más" del cuaderno</li>
+              <li>Entra a trabajarse cuando los hábitos básicos estén instalados</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA 6: Técnica -->
+    <div class="area-section p-4" data-area="6">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">6</div>
+          <div class="area-info">
+            <h3>Técnica individual</h3>
+            <div class="priority-pill">Prioridad 4 · Mantenimiento</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">—</div>
+          <div>fortaleza</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>La técnica está. Es su fortaleza natural. Buena gambeta, buen 1 vs 1, buen remate. Modo mantenimiento.</p>
+          </div>
+          <div class="block siguiente">
+            <div class="block-title">→ Cuando se trabaje</div>
+            <ul>
+              <li>Mejorar pierna derecha (es zurdo)</li>
+              <li>Centros con ambas piernas</li>
+              <li>Definición en velocidad</li>
+              <li>Entra cuando todo lo demás esté firme</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA 7: Proyección -->
+    <div class="area-section p-4" data-area="7">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num">7</div>
+          <div class="area-info">
+            <h3>Proyección profesional + Marca personal</h3>
+            <div class="priority-pill">Prioridad 4 · Diferida</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">—</div>
+          <div>pendiente</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>No es momento. De nada sirve una marca personal si la cabeza y los hábitos no están firmes.</p>
+          </div>
+          <div class="block siguiente">
+            <div class="block-title">→ Cuando llegue el momento</div>
+            <ul>
+              <li>Video resumen profesional</li>
+              <li>Selección sub-20 de Venezuela como objetivo concreto</li>
+              <li>Contacto serio con representantes (filtrar bien)</li>
+              <li>Redes sociales como herramienta de visibilidad estratégica</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA EXTRA: Tema Venezuela -->
+    <div class="area-section p-2" data-area="8" style="border-left-style: dashed;">
+      <div class="area-header">
+        <div class="area-title-row">
+          <div class="area-num" style="background: var(--p2);">★</div>
+          <div class="area-info">
+            <h3>Tema Venezuela (transversal)</h3>
+            <div class="priority-pill" style="color: var(--p2);">Conversación específica · Pendiente</div>
+          </div>
+        </div>
+        <div class="area-meta">
+          <div class="progress">0/1</div>
+          <div>conversación</div>
+        </div>
+        <span class="area-arrow">›</span>
+      </div>
+      <div class="area-body">
+        <div class="area-content">
+          <div class="block estado">
+            <div class="block-title">Estado actual</div>
+            <p>En la apertura Diego mencionó Venezuela. Pensó que vos podías estar preparando algo del viaje. Sigue activo en su cabeza como proyecto interno. Vos pospusiste el tema con suavidad.</p>
+          </div>
+          <div class="block hecho">
+            <div class="block-title">✓ Hecho</div>
+            <ul>
+              <li>PDF "Conversación Argentina-Venezuela" preparado</li>
+              <li>Tema mencionado en apertura, pospuesto con respeto</li>
+              <li>Diego sabe que va a haber una conversación específica</li>
+            </ul>
+          </div>
+          <div class="block siguiente">
+            <div class="block-title">→ Próximos pasos</div>
+            <ul>
+              <li>NO encarar este tema en los próximos 10-15 días</li>
+              <li>Ideal: después del Encuentro 1 (matriz 2x2), cuando ya haya 1 herramienta digerida</li>
+              <li>Usar guion completo del PDF "Conversación Argentina-Venezuela"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PANEL BITÁCORA ============ -->
+  <div class="panel" id="panel-bitacora">
+    <h2>📔 Bitácora de conversaciones</h2>
+    <p class="section-intro">Registro de momentos importantes del proceso. Cada entrada es una foto fija de un punto del camino.</p>
+
+    <div class="log-entry">
+      <div class="date">CONVERSACIÓN DE APERTURA</div>
+      <h4>Reset relacional papá-hijo · 25 minutos</h4>
+      <p><span class="label-strong">Qué pasó:</span> Diego se abrió emocionalmente. Lloró. Aceptó contacto físico (mano fuerte). Sostuviste el espacio sin presionar.</p>
+      <p><span class="label-strong">Lo que dijo Diego:</span> "Me deprimo." / "Uso las redes para escaparme de la realidad." / "Quiero trabajar para no volverme loco pensando." / "Con mis amigos juego libre, en el club pienso 'tengo que hacer lo que me dijo papá' y no me sale." / Mencionó Venezuela como ruta posible.</p>
+      <p><span class="label-strong">Lo que dijiste vos:</span> Disculpa por hablar en mal momento. Reset relacional. "Yo soy tu suelo, vos jugás tu propio juego arriba." Compromiso de construir estrategia juntos. Pospusiste Venezuela con respeto.</p>
+      <p><span class="label-strong">Cierre:</span> Diego se relajó al final, comió un poco. Quedó en pensar y avisar cuando esté listo.</p>
+      <p style="margin-top: 8px; font-style: italic; color: var(--verde);">✓ Éxito profundo. Apertura emocional plena lograda.</p>
+    </div>
+
+    <div class="log-entry" style="opacity: 0.5; border-left-color: var(--gris-2);">
+      <div class="date">PRÓXIMA ENTRADA</div>
+      <h4>Apertura #2 — esperando que Diego inicie</h4>
+      <p style="color: var(--gris-3);">Se espera que Diego retome el contacto dentro de los próximos 5-7 días. Cuando ocurra, registrar aquí: qué dijo, en qué momento, con qué tono, qué se respondió.</p>
+    </div>
+  </div>
+
+  <!-- ============ PANEL SEÑALES ============ -->
+  <div class="panel" id="panel-senales">
+    <h2>🔍 Señales de Diego</h2>
+    <p class="section-intro">Cosas que Diego va revelando, ordenadas por nivel de atención. Algunas son alertas, otras son recursos.</p>
+
+    <div class="signal-card alta">
+      <div class="nivel">Alta atención · monitoreo</div>
+      <h4>Mención explícita de depresión</h4>
+      <p>Diego usó la palabra "me deprimo". No es alarma inmediata, pero es seria. Es señal de autoconciencia pero también de sufrimiento real.</p>
+      <div class="meta">Detectado: conversación de apertura · Acción: observación atenta sin alarma, derivación si se intensifica</div>
+    </div>
+
+    <div class="signal-card alta">
+      <div class="nivel">Alta atención · entendido</div>
+      <h4>Voz de papá en su cabeza durante partidos</h4>
+      <p>"Con mis amigos juego libre, en el club pienso 'tengo que hacer lo que me dijo papá'." El bloqueo táctico tiene origen en presión interna por agradar.</p>
+      <div class="meta">Acción ya iniciada: "yo soy tu suelo, vos jugás tu propio juego" + cero instrucciones tácticas en cancha</div>
+    </div>
+
+    <div class="signal-card media">
+      <div class="nivel">Media atención · vigilar</div>
+      <h4>Celular y redes como evasión emocional</h4>
+      <p>Diego identificó que usa redes para "escaparse de la realidad". No es uso recreativo, es coping mechanism.</p>
+      <div class="meta">No quitar el celular sin reemplazar la función. Primero trabajar la causa.</div>
+    </div>
+
+    <div class="signal-card media">
+      <div class="nivel">Media atención · proyecto activo</div>
+      <h4>Venezuela como ruta de escape</h4>
+      <p>Pensó que vos podías estar preparando algo del viaje. El tema está activo en su cabeza. Espera conversación.</p>
+      <div class="meta">Conversación específica pendiente, en 10-15 días</div>
+    </div>
+
+    <div class="signal-card media">
+      <div class="nivel">Media atención · ambiente tóxico</div>
+      <h4>Compañeros del grupo de suplentes desmotivados</h4>
+      <p>Hablan de "dedicarse a otra cosa" porque "ya se les pasó la edad". Diego los escucha cada entrenamiento.</p>
+      <div class="meta">Atacable con casos del cuaderno (Vardy, Julián, etc.). Más adelante.</div>
+    </div>
+
+    <div class="signal-card baja">
+      <div class="nivel">Recurso disponible</div>
+      <h4>Diego con amigos juega libre y bien</h4>
+      <p>Cuando está con amigos, sin presión, juega libre. Esto demuestra que la capacidad técnica está intacta. El problema es 100% mental, no técnico.</p>
+      <div class="meta">Es la mejor noticia del diagnóstico: no hay nada roto, hay algo bloqueado.</div>
+    </div>
+
+    <div class="signal-card baja">
+      <div class="nivel">Recurso disponible</div>
+      <h4>Diego acepta contacto físico contigo</h4>
+      <p>Aceptó tomarte la mano fuerte en el momento de vulnerabilidad. La guardia se bajó. El vínculo es sólido.</p>
+      <div class="meta">Esto se puede repetir en momentos delicados (entrega del cuaderno, momentos difíciles)</div>
+    </div>
+
+    <div class="signal-card baja">
+      <div class="nivel">Recurso disponible</div>
+      <h4>Diego entiende conceptos en tercera persona</h4>
+      <p>Identificado en el ejemplo con el sobrino Eduardo. Cuando una idea le llega desde afuera (no sobre él), su inteligencia entra plena sin defensas.</p>
+      <div class="meta">Es el principio sobre el que está construido el cuaderno. Casos de estudio, no consejos.</div>
+    </div>
+
+  </div>
+
+  <!-- ============ PANEL PRÓXIMOS PASOS ============ -->
+  <div class="panel" id="panel-proximos">
+    <h2>⏭️ Próximos pasos concretos</h2>
+    <p class="section-intro">Lo que toca ahora, ordenado en el tiempo. Tildá lo que vayas haciendo.</p>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 18px 0 10px 0;">Días 1 a 5 — Reposo emocional</h3>
+    <div class="check-item" data-id="r1"><span class="check">✓</span><span>NO mencionar la conversación de apertura</span></div>
+    <div class="check-item" data-id="r2"><span class="check">✓</span><span>Comportamiento cotidiano completamente normal con Diego</span></div>
+    <div class="check-item" data-id="r3"><span class="check">✓</span><span>Cero instrucciones tácticas en cancha o en el auto post-entrenamiento</span></div>
+    <div class="check-item" data-id="r4"><span class="check">✓</span><span>Compartir con tu esposa lo esencial (sin que Diego lo sepa)</span></div>
+    <div class="check-item" data-id="r5"><span class="check">✓</span><span>Avisar al hermano mayor sin pedirle acción específica</span></div>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0;">En paralelo — Mamá empieza cambios silenciosos</h3>
+    <div class="check-item" data-id="m1"><span class="check">✓</span><span>Compra estratégica de heladera y despensa</span></div>
+    <div class="check-item" data-id="m2"><span class="check">✓</span><span>Comprar botella reutilizable + despertador (sin mencionar nada)</span></div>
+    <div class="check-item" data-id="m3"><span class="check">✓</span><span>Quitar gaseosas y ultraprocesados de casa</span></div>
+    <div class="check-item" data-id="m4"><span class="check">✓</span><span>Cocinar más balanceado sin anunciar el cambio</span></div>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0;">Día 5 a 10 — Esperar la apertura #2</h3>
+    <div class="check-item" data-id="e1"><span class="check">✓</span><span>Estar disponible cuando Diego inicie el contacto</span></div>
+    <div class="check-item" data-id="e2"><span class="check">✓</span><span>Si pasan 7 días sin contacto, sondeo suave: "¿pensaste algo de lo que hablamos? Sin apuro."</span></div>
+    <div class="check-item" data-id="e3"><span class="check">✓</span><span>Cuando él vuelva, escuchar primero, sin agenda</span></div>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0;">Cuando Diego pida herramientas concretas</h3>
+    <div class="check-item" data-id="t1"><span class="check">✓</span><span>Encuentro 1: matriz 2x2 (Hoja de bolsillo preparada)</span></div>
+    <div class="check-item" data-id="t2"><span class="check">✓</span><span>Después de Encuentro 1: entregar el cuaderno "Mi propio juego" (impreso, firmado por los 3)</span></div>
+    <div class="check-item" data-id="t3"><span class="check">✓</span><span>Mostrar el video del partido vs Defensa al entregar el cuaderno</span></div>
+    <div class="check-item" data-id="t4"><span class="check">✓</span><span>Mamá entrega "Plan de Nutrición" como acompañamiento</span></div>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0;">10-15 días después de hoy</h3>
+    <div class="check-item" data-id="v1"><span class="check">✓</span><span>Conversación Argentina-Venezuela (con guion PDF preparado)</span></div>
+    <div class="check-item" data-id="v2"><span class="check">✓</span><span>Llamada con Felipe (si Diego lo trae) - cumplir lo prometido</span></div>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0;">Tareas tuyas diarias</h3>
+    <div class="check-item" data-id="d1"><span class="check">✓</span><span>Respiración 4-7-8 al despertar (5 min)</span></div>
+    <div class="check-item" data-id="d2"><span class="check">✓</span><span>Respiración 4-7-8 antes de dormir (5 min)</span></div>
+    <div class="check-item" data-id="d3"><span class="check">✓</span><span>Anotar las 3 líneas del diario sobre Diego</span></div>
+
+    <h3 style="font-size: 13px; color: var(--rojo); text-transform: uppercase; letter-spacing: 1.5px; margin: 22px 0 10px 0;">Cada domingo a la noche</h3>
+    <div class="check-item" data-id="s1"><span class="check">✓</span><span>Mini-reunión de 15 min con tu esposa, sin Diego</span></div>
+    <div class="check-item" data-id="s2"><span class="check">✓</span><span>Revisar este dashboard y actualizar lo que avanzó</span></div>
+    <div class="check-item" data-id="s3"><span class="check">✓</span><span>Registrar nuevas señales de Diego en la bitácora</span></div>
+
+    <div class="footer-actions">
+      <span class="last-saved" id="last-saved">Sin cambios guardados</span>
+      <button class="reset-btn" id="reset-btn">↺ Reiniciar tareas</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Tab navigation
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+    });
+  });
+
+  // Area expansion
+  document.querySelectorAll('.area-section').forEach(area => {
+    const header = area.querySelector('.area-header');
+    header.addEventListener('click', () => {
+      area.classList.toggle('expanded');
+    });
+  });
+
+  // Checklist toggle with persistent storage
+  document.querySelectorAll('.check-item').forEach(item => {
+    const key = 'check-v2-' + item.dataset.id;
+    try {
+      if (localStorage.getItem(key) === 'true') item.classList.add('done');
+    } catch(e){}
+    item.addEventListener('click', () => {
+      item.classList.toggle('done');
+      try {
+        localStorage.setItem(key, item.classList.contains('done'));
+        updateLastSaved();
+        updateVitals();
+      } catch(e){}
+    });
+  });
+
+  function updateVitals() {
+    const all = document.querySelectorAll('.check-item');
+    const done = document.querySelectorAll('.check-item.done');
+    document.getElementById('vital-tareas').textContent = done.length + '/' + all.length;
+  }
+
+  function updateLastSaved() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    const date = now.toLocaleDateString('es-AR');
+    document.getElementById('last-saved').textContent = 'Última edición: ' + date + ' ' + time;
+    try { localStorage.setItem('lastSaved-v2', date + ' ' + time); } catch(e){}
+  }
+
+  try {
+    const last = localStorage.getItem('lastSaved-v2');
+    if (last) document.getElementById('last-saved').textContent = 'Última edición: ' + last;
+  } catch(e){}
+
+  updateVitals();
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (confirm('¿Reiniciar todas las tareas marcadas? Esto no se puede deshacer.')) {
+      try {
+        Object.keys(localStorage).forEach(key => {
+          if (key.startsWith('check-v2-')) localStorage.removeItem(key);
+        });
+      } catch(e){}
+      document.querySelectorAll('.check-item').forEach(li => li.classList.remove('done'));
+      updateVitals();
+    }
+  });
+</script>
+
+</body>
+</html>
